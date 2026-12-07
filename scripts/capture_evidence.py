@@ -39,6 +39,7 @@ def run(name, cmd):
 
 
 def main():
+    run('oasdiff-provenance.txt', [sys.executable, 'scripts/record_oasdiff_provenance.py'])
     run('demo-breaking.txt', [sys.executable, 'scripts/demo_breaking.py'])
     run('update-contracts.txt', [sys.executable, 'scripts/update_contracts.py'])
     run('per-module-junit.txt', [sys.executable, 'scripts/run_contract_tests.py'])

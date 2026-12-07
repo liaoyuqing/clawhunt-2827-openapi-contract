@@ -6,6 +6,8 @@ AC2: delete response field User.email from crm.json
 $ python scripts/check_breaking.py --base contracts/openapi --head <candidate-dir>
 (OASDIFF_BIN=<oasdiff 1.42.0>)
 
+oasdiff binary : oasdiff.exe
+oasdiff version: oasdiff version 1.42.0
 FAIL: 3 breaking change(s) detected:
   [crm] response-required-property-removed: removed the required property `items/email` from the response with the `200` status (GET /crm/users)
   [crm] response-required-property-removed: removed the required property `email` from the response with the `201` status (POST /crm/users)
@@ -19,6 +21,8 @@ AC3: add optional response field SalesOrder.note to sales.json
 $ python scripts/check_breaking.py --base contracts/openapi --head <candidate-dir>
 (OASDIFF_BIN=<oasdiff 1.42.0>)
 
+oasdiff binary : oasdiff.exe
+oasdiff version: oasdiff version 1.42.0
 PASS: no breaking changes detected across 6 modules.
 
 STDERR: 

@@ -13,7 +13,10 @@ customer data and no calls to any production host.
 | Snapshots | `contracts/openapi/{crm,sop,match,sales,mini,finance}.json` | Committed per-module baseline |
 | Baseline update | `scripts/update_contracts.py` | The **only** way to change the baseline |
 | Breaking check | `scripts/check_breaking.py` | oasdiff `breaking` over all 6 modules |
-| Contract tests | `tests/test_contract_schema.py` | >=50 generated cases per module |
+| Tool bootstrap | `scripts/bootstrap_oasdiff.py` | Downloads oasdiff 1.42.0 and verifies sha256 + version |
+| Contract tests | `tests/test_contract_schema.py` | 50 generated cases per module |
+| Coverage tests | `tests/test_operation_coverage.py` | Proves every documented operation is exercised |
+| Tool safety tests | `tests/test_bootstrap_safety.py` | Proves a tampered archive is rejected |
 | Error-envelope tests | `tests/test_uniform_errors.py` | `code` / `message` / `request_id` |
 | Breaking tests | `tests/test_breaking_detection.py` | AC2 / AC3 scenarios |
 | Isolation tests | `tests/test_environment_isolation.py` | Never touches production |
@@ -24,21 +27,31 @@ customer data and no calls to any production host.
 
 - Python 3.11+ (developed on 3.11.9)
 - `pip install -r requirements-dev.txt` (pins FastAPI 0.115.6, Schemathesis 4.35.0, pytest 8.4.2)
-- **oasdiff 1.42.0** binary (not a Python package). Download the Windows/amd64 (or your
-  platform) archive from the oasdiff releases page, unpack it, and either put it on `PATH`
-  or export `OASDIFF_BIN` / pass `--oasdiff`. The CI downloads the same pinned release.
-  Verified: `oasdiff --version` -> `oasdiff version 1.42.0`.
+- **oasdiff 1.42.0** binary (not a Python package). Get it with the verified bootstrap:
+
+  ```bash
+  python scripts/bootstrap_oasdiff.py            # downloads + verifies sha256 + version
+  python scripts/bootstrap_oasdiff.py --audit-checksums   # cross-check the pinned digests
+  ```
+
+  The bootstrap picks the asset for the running platform (windows / darwin / linux x
+  amd64 / arm64), verifies the downloaded archive against the sha256 digests published
+  in the release's `checksums.txt` (pinned as constants in the script), verifies the
+  extracted binary where a digest is known, and finally asserts `oasdiff --version`
+  reports `oasdiff version 1.42.0`. Any mismatch exits non-zero and installs nothing.
+  The binary can also be supplied manually via `OASDIFF_BIN` or `--oasdiff`.
 
 ## Install & run
 
 ```bash
 python -m pip install -r requirements-dev.txt
-python scripts/update_contracts.py          # (re)generate contracts/openapi/*.json
-python -m pytest -q                         # full suite, all modules
-python scripts/run_contract_tests.py        # per-module JUnit XML into evidence/junit/
+python scripts/bootstrap_oasdiff.py       # verified oasdiff 1.42.0
+python scripts/update_contracts.py         # (re)generate contracts/openapi/*.json
+python -m pytest -q                        # full suite, all modules
+python scripts/run_contract_tests.py       # per-module JUnit XML into evidence/junit/
 ```
 
-Expected: `319 passed`. Exit code `0`.
+Expected: all tests pass, exit code `0`.
 
 ## Baseline update flow (AC4)
 
@@ -52,7 +65,7 @@ It prints one line per module (`module  created|updated|unchanged  paths=N`) and
 the six snapshot files. **A baseline change must be committed in the same pull request as
 the behaviour change** so reviewers see the snapshot diff; `scripts/update_contracts.py`
 is the only supported entry point. CI re-runs it and fails if the committed snapshots are
-stale (see `.github/workflows/api-contract.yml`, job step `verify snapshots are current`).
+stale (see `.github/workflows/api-contract.yml`, step `verify committed snapshots are current`).
 
 ## Breaking-change gate (AC2 / AC3)
 
@@ -60,10 +73,13 @@ stale (see `.github/workflows/api-contract.yml`, job step `verify snapshots are 
 python scripts/check_breaking.py --base contracts/openapi --head <candidate-dir>
 ```
 
-Each module is compared with oasdiff `breaking --format json --fail-on ERR`. Any rule
-(removed endpoint, removed/type-changed response field, new required request field) prints
-a diff list and exits `1`; a clean comparison prints `PASS` and exits `0`. `tests/test_breaking_detection.py`
-exercises the scenarios directly:
+Each module is compared with oasdiff `breaking --format json --fail-on ERR`. The command
+first prints the oasdiff binary path and the version it reports, then prints one line per
+breaking rule and exits `1`; a clean comparison prints `PASS` and exits `0`. The binary is
+invoked with `subprocess.run([...], shell=False)` and the two spec arguments are repository-
+relative paths, so no shell interpolation is involved.
+
+`tests/test_breaking_detection.py` exercises the scenarios directly:
 
 - remove the `email` response field from `User` -> FAIL, lists `response-required-property-removed` + `email`;
 - add an optional `note` response field to `SalesOrder` -> PASS;
@@ -72,17 +88,33 @@ exercises the scenarios directly:
 
 ## Verification per acceptance criterion
 
-**AC1 — >=50 Schemathesis cases per module, JUnit XML.** `tests/_contract.py` builds 50
-cases for each of the six modules and `tests/test_contract_schema.py` asserts status is
-documented and `case.validate_response` passes. `python scripts/run_contract_tests.py`
-writes `evidence/junit/<module>.xml` (50 tests each) and `pytest --junitxml=...` writes the
-combined report.
+**AC1 — 50 Schemathesis cases per module, JUnit XML.** `tests/_contract.py` builds 50
+cases for each of the six modules and `tests/test_contract_schema.py` asserts the status
+is documented and `case.validate_response` passes. `tests/test_operation_coverage.py`
+proves that the 50 cases really exercise every documented operation:
 
-**AC2 — deleting a response field fails and lists it.** See `test_removed_required_response_field_fails_and_lists_field`;
-captured output is in `evidence/logs/ac2-delete-field.txt`.
+| Module | Paths | Operations | Cases | Cases per operation |
+| --- | --- | --- | --- | --- |
+| crm | 5 | 6 | 50 | 8 (+2) |
+| sop | 3 | 4 | 50 | 12 (+2) |
+| match | 2 | 3 | 50 | 16 (+2) |
+| sales | 3 | 4 | 50 | 12 (+2) |
+| mini | 3 | 3 | 50 | 16 (+2) |
+| finance | 4 | 4 | 50 | 12 (+2) |
+| **Total** | **20** | **24** | **300** | 8–17 |
 
-**AC3 — adding an optional field is not breaking.** See `test_added_optional_response_field_is_not_breaking`;
-captured output in `evidence/logs/ac3-add-optional.txt`.
+Case generation semantics: `op.as_strategy().example()` asks Schemathesis to sample **one**
+concrete request for that operation from its parameters and schemas. It is sample-based
+generation, not hypothesis' shrinking fuzzer: the values differ on every run, while the
+per-module case count is always 50 and the per-operation rotation is deterministic.
+
+**AC2 — deleting a response field fails and lists it.** See
+`test_removed_required_response_field_fails_and_lists_field`; captured output is in
+`evidence/logs/ac2-delete-field.txt`.
+
+**AC3 — adding an optional field is not breaking.** See
+`test_added_optional_response_field_is_not_breaking`; captured output in
+`evidence/logs/ac3-add-optional.txt`.
 
 **AC4 — documented baseline update flow.** This section plus `scripts/update_contracts.py`.
 

@@ -1,0 +1,23 @@
+$ python scripts/record_oasdiff_provenance.py
+
+pinned oasdiff release: v1.42.0
+expected version string : oasdiff version 1.42.0
+
+pinned sha256 of every published 1.42.0 asset:
+  3c07a587a766a391bbf13cae77458ae41d139280f226ea9df02ec49138e644f8  oasdiff_1.42.0_darwin_all.tar.gz
+  38e86350eac8a1cb6e0dfe2e87b0fee04ebb44f552e2db693ce7284cbaed9462  oasdiff_1.42.0_linux_amd64.tar.gz
+  6a61b7ae41de86fd9b2dcf3ef082ac8394fc1a34e26e6ad9f047578f944d0987  oasdiff_1.42.0_linux_arm64.tar.gz
+  c21ac4963a53db2429740608df996ee97a29db91664b5b5fedccbe06ba8560ac  oasdiff_1.42.0_windows_amd64.tar.gz
+  5363763cf74782dd95bf5e725e3f4f9374176e681031cc5f061bca38288c3983  oasdiff_1.42.0_windows_arm64.tar.gz
+
+oasdiff binary in use   : <path>/oasdiff.exe
+oasdiff binary sha256   : d05589d78ba81f58fb9a94724a7a4f7db911a39a40edbf1092925a15acc92162
+matches pinned digest  : True
+oasdiff --version       : oasdiff version 1.42.0
+
+tampered archive       : REJECTED -> sha256 mismatch for oasdiff_1.42.0_windows_amd64.tar.gz: expected c21ac4963a53db2429740608df996ee97a29db91664b5b5fedccbe06ba8560ac, got 18d329ffdb6b606aada033d1a02875dff1bffbae1c1c8697d8d44f4e47604c32
+binary left behind      : none
+
+
+
+EXIT=0
