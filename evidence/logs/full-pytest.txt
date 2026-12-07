@@ -1,0 +1,22 @@
+$ python -m pytest -p no:cacheprovider -q --junitxml=evidence/junit/junit-all.xml
+
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 67%]
+........................................................................ [ 90%]
+................................                                         [100%]
+============================== warnings summary ===============================
+tests\_contract.py:55: 24 warnings
+  tests\_contract.py:55: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x000001F2EED78080>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    case = strategy.example()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: evidence\junit\junit-all.xml -
+320 passed, 24 warnings in 11.47s
+
+
+EXIT=0

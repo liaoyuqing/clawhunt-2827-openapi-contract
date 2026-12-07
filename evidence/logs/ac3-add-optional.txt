@@ -1,0 +1,9 @@
+AC3: add optional response field SalesOrder.note to sales.json
+$ python scripts/check_breaking.py --base contracts/openapi --head <candidate-dir>
+(OASDIFF_BIN=<oasdiff 1.42.0>)
+
+PASS: no breaking changes detected across 6 modules.
+
+STDERR: 
+
+EXIT=0

@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==8.4.2
+schemathesis==4.35.0
+PyYAML==6.0.4
