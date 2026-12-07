@@ -1,0 +1,42 @@
+$ python scripts/record_api_provenance.py
+
+schemathesis version : 4.35.0
+hypothesis version   : 6.170.27
+
+documented operations: 24
+
+operation : GET /crm/users
+  type(strategy)          : <class 'hypothesis.strategies._internal.lazy.LazyStrategy'>
+  type(strategy).__module__: hypothesis.strategies._internal.lazy
+  type(strategy).__mro__   : ['LazyStrategy', 'SearchStrategy', 'Generic', 'object']
+  isinstance SearchStrategy: True
+  hasattr(strategy, 'example'): True
+  callable(strategy.example): True
+
+operation : POST /crm/users
+  type(strategy)          : <class 'hypothesis.strategies._internal.lazy.LazyStrategy'>
+  type(strategy).__module__: hypothesis.strategies._internal.lazy
+  type(strategy).__mro__   : ['LazyStrategy', 'SearchStrategy', 'Generic', 'object']
+  isinstance SearchStrategy: True
+  hasattr(strategy, 'example'): True
+  callable(strategy.example): True
+
+operation : GET /crm/users/{user_id}
+  type(strategy)          : <class 'hypothesis.strategies._internal.lazy.LazyStrategy'>
+  type(strategy).__module__: hypothesis.strategies._internal.lazy
+  type(strategy).__mro__   : ['LazyStrategy', 'SearchStrategy', 'Generic', 'object']
+  isinstance SearchStrategy: True
+  hasattr(strategy, 'example'): True
+  callable(strategy.example): True
+
+hypothesis exploration on GET /crm/users/{user_id}:
+  examples generated : 50
+  distinct paths     : 50
+  sample             : /crm/users/e3e70682-c209-1cac-a29f-6fbed82c07cd, /crm/users/415f413f-7e3e-1062-bc3c-1d489fbe72a6
+
+conclusion: op.as_strategy() returns a hypothesis.strategies.SearchStrategy;
+            .example() is its public method; @given accepts the strategy directly.
+
+
+
+EXIT=0

@@ -1,22 +1,22 @@
 $ python -m pytest -p no:cacheprovider -q --junitxml=evidence/junit/junit-all.xml
 
-........................................................................ [ 21%]
-........................................................................ [ 43%]
-........................................................................ [ 64%]
-........................................................................ [ 86%]
-.............................................                            [100%]
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+......................................................................   [100%]
 ============================== warnings summary ===============================
-tests\_contract.py:55: 24 warnings
-  tests\_contract.py:55: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+tests/test_contract_schema.py: 300 warnings
+  tests\test_contract_schema.py:35: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
    error_feedback=None,
-   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x000001291FC37D00>,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000269D5427B40>,
    auth_header_log=None,
    auth_headers=frozenset())))
-    case = strategy.example()
+    case = strategy.example()          # one concrete request for this operation
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: evidence\junit\junit-all.xml -
-333 passed, 24 warnings in 13.91s
+358 passed, 300 warnings in 26.79s
 
 
 EXIT=0

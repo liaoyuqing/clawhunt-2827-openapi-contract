@@ -39,7 +39,9 @@ def run(name, cmd):
 
 
 def main():
+    run('api-provenance.txt', [sys.executable, 'scripts/record_api_provenance.py'])
     run('oasdiff-provenance.txt', [sys.executable, 'scripts/record_oasdiff_provenance.py'])
+    run('hypothesis-properties.txt', [sys.executable, '-m', 'pytest', '-m', 'contract_property', '-p', 'no:cacheprovider', '-q'])
     run('demo-breaking.txt', [sys.executable, 'scripts/demo_breaking.py'])
     run('update-contracts.txt', [sys.executable, 'scripts/update_contracts.py'])
     run('per-module-junit.txt', [sys.executable, 'scripts/run_contract_tests.py'])

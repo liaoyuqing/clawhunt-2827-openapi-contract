@@ -1,0 +1,7 @@
+$ python -m pytest -m contract_property -p no:cacheprovider -q
+
+........................                                                 [100%]
+24 passed, 334 deselected in 11.97s
+
+
+EXIT=0

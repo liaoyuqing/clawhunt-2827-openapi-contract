@@ -1,11 +1,14 @@
 """Generate one JUnit XML per module plus a combined report (AC1 evidence).
 
+The per-module report covers the deterministic contract layer only: the
+property layer is marked `contract_property` and is excluded here so the
+per-module counts stay exactly 50. The property layer runs in the full suite.
+
 Usage:
     python scripts/run_contract_tests.py            # writes evidence/junit/<module>.xml
 """
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
@@ -22,7 +25,8 @@ def main() -> int:
         target = out / (module + '.xml')
         args = [
             'tests/test_contract_schema.py',
-            '-m', module,
+            # one -m expression: this module's cases, excluding the property layer
+            '-m', module + ' and not contract_property',
             '-p', 'no:cacheprovider',
             '-q',
             '--junitxml=' + str(target),

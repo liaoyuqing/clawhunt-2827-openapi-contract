@@ -1,9 +1,10 @@
 # OpenAPI Contract Baseline — Fictional Six-Module Backend
 
-A reproducible backend-API contract baseline: per-module OpenAPI snapshots, schema-based
-response checks with Schemathesis, and oasdiff breaking-change detection gated on pull
-requests. Everything runs against a **fictional in-process test service** — no real
-customer data and no calls to any production host.
+A reproducible backend-API contract baseline: per-module OpenAPI snapshots, two layers of
+schema-based response checks (a deterministic contract layer and a Hypothesis property
+layer), and oasdiff breaking-change detection gated on pull requests. Everything runs
+against a **fictional in-process test service** — no real customer data and no calls to
+any production host.
 
 ## What is inside
 
@@ -14,7 +15,8 @@ customer data and no calls to any production host.
 | Baseline update | `scripts/update_contracts.py` | The **only** way to change the baseline |
 | Breaking check | `scripts/check_breaking.py` | oasdiff `breaking` over all 6 modules |
 | Tool bootstrap | `scripts/bootstrap_oasdiff.py` | Downloads oasdiff 1.42.0 and verifies sha256 + version |
-| Contract tests | `tests/test_contract_schema.py` | 50 generated cases per module |
+| Contract layer | `tests/test_contract_schema.py` | 50 cases per module, JUnit XML |
+| Property layer | `tests/test_contract_properties.py` | One Hypothesis test per operation |
 | Coverage tests | `tests/test_operation_coverage.py` | Proves every documented operation is exercised |
 | Tool safety tests | `tests/test_bootstrap_safety.py` | Proves a tampered archive is rejected |
 | Error-envelope tests | `tests/test_uniform_errors.py` | `code` / `message` / `request_id` |
@@ -47,11 +49,49 @@ customer data and no calls to any production host.
 python -m pip install -r requirements-dev.txt
 python scripts/bootstrap_oasdiff.py       # verified oasdiff 1.42.0
 python scripts/update_contracts.py         # (re)generate contracts/openapi/*.json
-python -m pytest -q                        # full suite, all modules
+python -m pytest -q                        # full suite: contract layer + property layer
 python scripts/run_contract_tests.py       # per-module JUnit XML into evidence/junit/
+python -m pytest -m contract_property -q   # property layer only (24 tests)
 ```
 
-Expected: all tests pass, exit code `0`.
+## The two test layers
+
+**1. Deterministic contract layer** (`tests/test_contract_schema.py`) — 50 cases per module.
+The parameterisation carries only `(module, index)`; the concrete request is sampled
+inside the test body, so nothing is generated at import time and the collected count is
+always exactly 50 per module. Case `index` targets operation `index % len(operations)`, so
+the rotation over a module's operations is deterministic. Each case asserts that the
+status code is documented and that `case.validate_response` accepts the response.
+
+**2. Property layer** (`tests/test_contract_properties.py`) — one Hypothesis property test
+per documented operation (24 operations). Each test is `@given(case=op.as_strategy())`
+with `@settings(max_examples=50)`, so Hypothesis explores many input combinations of the
+same operation and shrinks any counter-example it finds. The same two assertions apply
+(documented status code, response matches the schema).
+
+`op.as_strategy()` returns a `hypothesis.strategies.SearchStrategy` (the concrete class is
+`hypothesis.strategies._internal.lazy.LazyStrategy`, a `SearchStrategy` subclass), so
+`@given` accepts it directly and `.example()` is its public method. The version, the MRO
+and `hasattr(strategy, 'example')` are recorded in `evidence/logs/api-provenance.txt`.
+
+The property layer is marked `contract_property` and is excluded from the per-module JUnit
+report so the AC1 counts stay at 50 per module; it does run in the full suite.
+
+## Coverage
+
+| Module | Paths | Operations | Contract cases | Cases per operation |
+| --- | --- | --- | --- | --- |
+| crm | 5 | 6 | 50 | 8 (+2) |
+| sop | 3 | 4 | 50 | 12 (+2) |
+| match | 2 | 3 | 50 | 16 (+2) |
+| sales | 3 | 4 | 50 | 12 (+2) |
+| mini | 3 | 3 | 50 | 16 (+2) |
+| finance | 4 | 4 | 50 | 12 (+2) |
+| **Total** | **20** | **24** | **300** | 8–17 |
+
+`tests/test_operation_coverage.py` proves this table: every documented operation is hit by
+the contract layer, the path/operation counts match, and each operation is exercised at
+least twice.
 
 ## Baseline update flow (AC4)
 
@@ -88,25 +128,8 @@ relative paths, so no shell interpolation is involved.
 
 ## Verification per acceptance criterion
 
-**AC1 — 50 Schemathesis cases per module, JUnit XML.** `tests/_contract.py` builds 50
-cases for each of the six modules and `tests/test_contract_schema.py` asserts the status
-is documented and `case.validate_response` passes. `tests/test_operation_coverage.py`
-proves that the 50 cases really exercise every documented operation:
-
-| Module | Paths | Operations | Cases | Cases per operation |
-| --- | --- | --- | --- | --- |
-| crm | 5 | 6 | 50 | 8 (+2) |
-| sop | 3 | 4 | 50 | 12 (+2) |
-| match | 2 | 3 | 50 | 16 (+2) |
-| sales | 3 | 4 | 50 | 12 (+2) |
-| mini | 3 | 3 | 50 | 16 (+2) |
-| finance | 4 | 4 | 50 | 12 (+2) |
-| **Total** | **20** | **24** | **300** | 8–17 |
-
-Case generation semantics: `op.as_strategy().example()` asks Schemathesis to sample **one**
-concrete request for that operation from its parameters and schemas. It is sample-based
-generation, not hypothesis' shrinking fuzzer: the values differ on every run, while the
-per-module case count is always 50 and the per-operation rotation is deterministic.
+**AC1 — 50 cases per module, JUnit XML.** See `evidence/junit/{crm,sop,match,sales,mini,finance}.xml`
+(each `tests="50" failures="0"`) and the combined `evidence/junit/junit-all.xml`.
 
 **AC2 — deleting a response field fails and lists it.** See
 `test_removed_required_response_field_fails_and_lists_field`; captured output is in
