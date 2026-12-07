@@ -13,21 +13,27 @@ JUNIT = ROOT / 'evidence' / 'junit'
 LOGS.mkdir(parents=True, exist_ok=True)
 JUNIT.mkdir(parents=True, exist_ok=True)
 ENV = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8')
+NL = chr(10)
+BACKSLASH = chr(92)
 
 
 def sanitize(text: str) -> str:
+    """Remove machine-specific absolute paths and interpreter locations from output."""
     text = text.replace(str(sys.executable), 'python')
     text = text.replace(str(ROOT) + os.sep, '')
-    text = re.sub(r'[A-Za-z]:\\[^\s\n]*?2827\\', '', text)
     text = text.replace(str(ROOT), '.')
-    return text
+    drive = '[A-Za-z]:' + re.escape(BACKSLASH) + r'[^\s' + BACKSLASH + r'n]*'
+    return re.sub(drive, '<path>', text)
 
 
 def run(name, cmd):
     proc = subprocess.run(cmd, cwd=str(ROOT), env=ENV, capture_output=True, text=True, encoding='utf-8')
-    shown = ' '.join(['python'] + [c for c in cmd[1:]])
-    body = '$ ' + shown + '\n\n' + sanitize(proc.stdout) + ('\nSTDERR:\n' + sanitize(proc.stderr) if proc.stderr.strip() else '') + '\n\nEXIT=' + str(proc.returncode) + '\n'
-    (LOGS / name).write_text(body, encoding='utf-8')
+    shown = ' '.join(['python'] + list(cmd[1:]))
+    parts = ['$ ' + shown, '', sanitize(proc.stdout)]
+    if proc.stderr.strip():
+        parts += ['', 'STDERR:', sanitize(proc.stderr)]
+    parts += ['', 'EXIT=' + str(proc.returncode), '']
+    (LOGS / name).write_text(NL.join(parts), encoding='utf-8')
     print(name, '-> exit', proc.returncode)
     return proc.returncode
 

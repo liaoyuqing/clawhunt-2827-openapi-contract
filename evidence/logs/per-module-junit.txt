@@ -3,12 +3,12 @@ $ python scripts/run_contract_tests.py
 === crm ===
 ..................................................                       [100%]
 - generated xml file: evidence\junit\crm.xml -
-50 passed, 257 deselected in 4.61s
+50 passed, 257 deselected in 5.37s
 crm -> evidence\junit\crm.xml
 === sop ===
 ..................................................                       [100%]
 - generated xml file: evidence\junit\sop.xml -
-50 passed, 257 deselected in 0.59s
+50 passed, 257 deselected in 0.64s
 sop -> evidence\junit\sop.xml
 === match ===
 ..................................................                       [100%]
@@ -18,17 +18,17 @@ match -> evidence\junit\match.xml
 === sales ===
 ..................................................                       [100%]
 - generated xml file: evidence\junit\sales.xml -
-50 passed, 257 deselected in 0.58s
+50 passed, 257 deselected in 0.64s
 sales -> evidence\junit\sales.xml
 === mini ===
 ..................................................                       [100%]
 - generated xml file: evidence\junit\mini.xml -
-50 passed, 257 deselected in 0.63s
+50 passed, 257 deselected in 0.69s
 mini -> evidence\junit\mini.xml
 === finance ===
 ..................................................                       [100%]
 - generated xml file: evidence\junit\finance.xml -
-50 passed, 257 deselected in 0.59s
+50 passed, 257 deselected in 0.91s
 finance -> evidence\junit\finance.xml
 
 
