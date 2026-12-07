@@ -3,92 +3,140 @@ $ python scripts/run_contract_tests.py
 === crm ===
 ..................................................                       [100%]
 ============================== warnings summary ===============================
-tests/test_contract_schema.py: 50 warnings
-  tests\test_contract_schema.py:35: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+tests/test_contract_schema.py: 25 warnings
+  tests\_contract.py:169: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
    error_feedback=None,
-   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x0000029BC145F340>,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
    auth_header_log=None,
    auth_headers=frozenset())))
-    case = strategy.example()          # one concrete request for this operation
+    case = strategy.example()
+
+tests/test_contract_schema.py: 27 warnings
+  tests\_contract.py:123: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    candidate = strategy.example()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: evidence\junit\crm.xml -
-50 passed, 257 deselected, 50 warnings in 4.50s
+50 passed, 257 deselected, 52 warnings in 2.97s
 crm -> evidence\junit\crm.xml
 === sop ===
 ..................................................                       [100%]
 ============================== warnings summary ===============================
-tests/test_contract_schema.py: 50 warnings
-  tests\test_contract_schema.py:35: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+tests/test_contract_schema.py: 25 warnings
+  tests\_contract.py:169: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
    error_feedback=None,
-   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x0000029BC145F340>,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
    auth_header_log=None,
    auth_headers=frozenset())))
-    case = strategy.example()          # one concrete request for this operation
+    case = strategy.example()
+
+tests/test_contract_schema.py: 26 warnings
+  tests\_contract.py:123: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    candidate = strategy.example()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: evidence\junit\sop.xml -
-50 passed, 257 deselected, 50 warnings in 1.28s
+50 passed, 257 deselected, 51 warnings in 1.08s
 sop -> evidence\junit\sop.xml
 === match ===
 ..................................................                       [100%]
 ============================== warnings summary ===============================
-tests/test_contract_schema.py: 50 warnings
-  tests\test_contract_schema.py:35: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+tests/test_contract_schema.py: 17 warnings
+  tests\_contract.py:169: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
    error_feedback=None,
-   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x0000029BC145F340>,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
    auth_header_log=None,
    auth_headers=frozenset())))
-    case = strategy.example()          # one concrete request for this operation
+    case = strategy.example()
+
+tests/test_contract_schema.py: 33 warnings
+  tests\_contract.py:123: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    candidate = strategy.example()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: evidence\junit\match.xml -
-50 passed, 257 deselected, 50 warnings in 1.46s
+50 passed, 257 deselected, 50 warnings in 1.22s
 match -> evidence\junit\match.xml
 === sales ===
 ..................................................                       [100%]
 ============================== warnings summary ===============================
-tests/test_contract_schema.py: 50 warnings
-  tests\test_contract_schema.py:35: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+tests/test_contract_schema.py: 25 warnings
+  tests\_contract.py:169: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
    error_feedback=None,
-   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x0000029BC145F340>,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
    auth_header_log=None,
    auth_headers=frozenset())))
-    case = strategy.example()          # one concrete request for this operation
+    case = strategy.example()
+
+tests/test_contract_schema.py: 26 warnings
+  tests\_contract.py:123: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    candidate = strategy.example()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: evidence\junit\sales.xml -
-50 passed, 257 deselected, 50 warnings in 1.60s
+50 passed, 257 deselected, 51 warnings in 1.18s
 sales -> evidence\junit\sales.xml
 === mini ===
 ..................................................                       [100%]
 ============================== warnings summary ===============================
-tests/test_contract_schema.py: 50 warnings
-  tests\test_contract_schema.py:35: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+tests/test_contract_schema.py: 33 warnings
+  tests\_contract.py:169: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
    error_feedback=None,
-   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x0000029BC145F340>,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
    auth_header_log=None,
    auth_headers=frozenset())))
-    case = strategy.example()          # one concrete request for this operation
+    case = strategy.example()
+
+tests/test_contract_schema.py: 19 warnings
+  tests\_contract.py:123: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    candidate = strategy.example()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: evidence\junit\mini.xml -
-50 passed, 257 deselected, 50 warnings in 1.18s
+50 passed, 257 deselected, 52 warnings in 1.24s
 mini -> evidence\junit\mini.xml
 === finance ===
 ..................................................                       [100%]
 ============================== warnings summary ===============================
-tests/test_contract_schema.py: 50 warnings
-  tests\test_contract_schema.py:35: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+tests/test_contract_schema.py: 13 warnings
+  tests\_contract.py:169: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
    error_feedback=None,
-   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x0000029BC145F340>,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
    auth_header_log=None,
    auth_headers=frozenset())))
-    case = strategy.example()          # one concrete request for this operation
+    case = strategy.example()
+
+tests/test_contract_schema.py: 39 warnings
+  tests\_contract.py:123: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000228F9602D80>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    candidate = strategy.example()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: evidence\junit\finance.xml -
-50 passed, 257 deselected, 50 warnings in 2.35s
+50 passed, 257 deselected, 52 warnings in 2.28s
 finance -> evidence\junit\finance.xml
 
 

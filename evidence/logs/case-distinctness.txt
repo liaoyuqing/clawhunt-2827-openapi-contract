@@ -1,0 +1,32 @@
+$ python -m pytest tests/test_case_distinctness.py -q -p no:cacheprovider -s
+
+cases=50 distinct=28 max_possible=28
+.cases=50 distinct=27 max_possible=27
+.cases=50 distinct=34 max_possible=34
+.cases=50 distinct=27 max_possible=27
+.cases=50 distinct=19 max_possible=19
+.cases=50 distinct=38 max_possible=38
+.TOTAL cases=300 distinct=173 max_possible=173
+.
+============================== warnings summary ===============================
+tests/test_case_distinctness.py: 102 warnings
+  tests\_contract.py:169: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x0000025F9EE7BBC0>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    case = strategy.example()
+
+tests/test_case_distinctness.py: 164 warnings
+  tests\_contract.py:123: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x0000025F9EE7BBC0>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    candidate = strategy.example()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+7 passed, 266 warnings in 6.55s
+
+
+EXIT=0

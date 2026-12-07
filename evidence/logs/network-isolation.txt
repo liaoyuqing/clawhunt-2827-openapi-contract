@@ -1,0 +1,50 @@
+$ python scripts/record_network_isolation.py
+
+# Network isolation evidence
+#
+# 1) the whole suite runs with every outbound socket call blocked by
+#    tests/conftest.py (socket.socket.connect, socket.socket.connect_ex,
+#    socket.create_connection, http.client.HTTPConnection.connect).
+# 2) a deliberate outbound attempt is refused with RuntimeError.
+
+$ python -m pytest -q -p no:cacheprovider
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 58%]
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........                                                               [100%]
+============================== warnings summary ===============================
+tests/test_case_distinctness.py: 102 warnings
+  tests\_contract.py:169: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x0000016B34DDFA80>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    case = strategy.example()
+
+tests/test_case_distinctness.py: 163 warnings
+  tests\_contract.py:123: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x0000016B34DDFA80>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    candidate = strategy.example()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+370 passed, 265 warnings in 21.25s
+EXIT=0
+
+# deliberate trigger: an outbound connection must be refused
+$ python <temporary trigger script, not kept in the repository>
+create_connection: RuntimeError -> network egress blocked in contract tests
+socket.connect: RuntimeError -> network egress blocked in contract tests
+HTTPConnection.connect: RuntimeError -> network egress blocked in contract tests
+EXIT=0
+
+# note: loopback (127.0.0.1) stays allowed, because the Windows asyncio
+# event loop builds a local socketpair through socket.connect().
+
+
+
+EXIT=0

@@ -8,6 +8,7 @@ doing any work at import time.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import schemathesis
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULES = ['crm', 'sop', 'match', 'sales', 'mini', 'finance']
 CASES_PER_MODULE = 50
 HTTP_METHODS = ('get', 'post', 'put', 'patch', 'delete')
+MAX_DISTINCT_ATTEMPTS = 40
 
 _schema = None
 _operations = None
@@ -84,6 +86,90 @@ def operation_plan(module: str, index: int):
     operation = operations[index % len(operations)]
     expected = documented_statuses().get(operation.label, set())
     return operation, operation.as_strategy(), expected
+
+
+def _normalise(value):
+    if isinstance(value, dict):
+        return {key: _normalise(value[key]) for key in sorted(value)}
+    if isinstance(value, (list, tuple)):
+        return [_normalise(item) for item in value]
+    if isinstance(value, bytes):
+        return value.decode('utf-8', 'replace')
+    return str(value)
+
+
+def fingerprint(case) -> str:
+    """Canonical identity of a concrete request (method, path, query, body)."""
+    return json.dumps(
+        {
+            'method': case.method,
+            'path': case.formatted_path,
+            'query': _normalise(case.query),
+            'body': _normalise(case.body),
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+
+
+def sample_distinct(strategy, seen: set) -> tuple:
+    """Sample a request whose fingerprint is not yet in `seen`.
+
+    Operations without any input parameter can only ever produce one request,
+    so after a bounded number of attempts the last sample is returned as-is.
+    """
+    case = None
+    for _ in range(MAX_DISTINCT_ATTEMPTS):
+        candidate = strategy.example()
+        if case is None:
+            case = candidate
+        if fingerprint(candidate) not in seen:
+            seen.add(fingerprint(candidate))
+            return candidate, True
+    return case, False
+
+
+def operation_has_input(operation) -> bool:
+    """True when the operation declares a parameter or a request body.
+
+    An operation without any input can only ever produce one concrete request,
+    so its cases are necessarily identical.
+    """
+    item = app.openapi()['paths'][operation.path][operation.method.lower()]
+    if item.get('parameters'):
+        return True
+    if item.get('requestBody'):
+        return True
+    return False
+
+
+_sampled = {}
+_seen = {}
+
+
+def plan_case(module: str, index: int):
+    """Return (case, operation, expected_statuses) for one planned case.
+
+    The request is sampled here, inside the test body, and is stable for a given
+    (module, index): re-running the same test reuses the same request instead
+    of drawing a new one. Operations that accept input are sampled until a
+    request not yet seen for that operation is produced, so the 50 cases of a
+    module are as mutually distinct as the schema allows.
+    """
+    operation, strategy, expected = operation_plan(module, index)
+    key = (module, index)
+    if key in _sampled:
+        return _sampled[key], operation, expected
+    seen = _seen.setdefault((module, operation.label), set())
+    if operation_has_input(operation):
+        case, distinct = sample_distinct(strategy, seen)
+        if not distinct:
+            seen.add(fingerprint(case))
+    else:
+        case = strategy.example()
+        seen.add(fingerprint(case))
+    _sampled[key] = case
+    return case, operation, expected
 
 
 def case_id(module: str, index: int):

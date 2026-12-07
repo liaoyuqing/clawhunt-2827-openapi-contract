@@ -1,22 +1,31 @@
 $ python -m pytest -p no:cacheprovider -q --junitxml=evidence/junit/junit-all.xml
 
-........................................................................ [ 20%]
-........................................................................ [ 40%]
-........................................................................ [ 60%]
-........................................................................ [ 80%]
-......................................................................   [100%]
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 58%]
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........                                                               [100%]
 ============================== warnings summary ===============================
-tests/test_contract_schema.py: 300 warnings
-  tests\test_contract_schema.py:35: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+tests/test_case_distinctness.py: 102 warnings
+  tests\_contract.py:169: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
    error_feedback=None,
-   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000269D5427B40>,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x000001A2A9868040>,
    auth_header_log=None,
    auth_headers=frozenset())))
-    case = strategy.example()          # one concrete request for this operation
+    case = strategy.example()
+
+tests/test_case_distinctness.py: 162 warnings
+  tests\_contract.py:123: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
+   error_feedback=None,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x000001A2A9868040>,
+   auth_header_log=None,
+   auth_headers=frozenset())))
+    candidate = strategy.example()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 - generated xml file: evidence\junit\junit-all.xml -
-358 passed, 300 warnings in 26.79s
+370 passed, 264 warnings in 25.16s
 
 
 EXIT=0

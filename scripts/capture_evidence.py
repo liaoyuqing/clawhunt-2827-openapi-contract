@@ -39,6 +39,8 @@ def run(name, cmd):
 
 
 def main():
+    run('case-distinctness.txt', [sys.executable, '-m', 'pytest', 'tests/test_case_distinctness.py', '-q', '-p', 'no:cacheprovider', '-s'])
+    run('network-isolation.txt', [sys.executable, 'scripts/record_network_isolation.py'])
     run('api-provenance.txt', [sys.executable, 'scripts/record_api_provenance.py'])
     run('oasdiff-provenance.txt', [sys.executable, 'scripts/record_oasdiff_provenance.py'])
     run('hypothesis-properties.txt', [sys.executable, '-m', 'pytest', '-m', 'contract_property', '-p', 'no:cacheprovider', '-q'])
