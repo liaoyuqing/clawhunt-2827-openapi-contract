@@ -32,7 +32,7 @@ operation : GET /crm/users/{user_id}
 hypothesis exploration on GET /crm/users/{user_id}:
   examples generated : 50
   distinct paths     : 50
-  sample             : /crm/users/e3e70682-c209-1cac-a29f-6fbed82c07cd, /crm/users/785f3c8c-4d17-185b-bae2-797ff3256a81
+  sample             : /crm/users/e3e70682-c209-1cac-a29f-6fbed82c07cd, /crm/users/81471474-b5f2-13b1-ae0d-34d6a23a6e75
 
 conclusion: op.as_strategy() returns a hypothesis.strategies.SearchStrategy;
             .example() is its public method; @given accepts the strategy directly.

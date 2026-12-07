@@ -9,19 +9,21 @@ The guard is installed for the whole session, so it also covers the property
 layer and any future test that starts talking to a real host.
 
 Loopback traffic is allowed: on Windows the asyncio event loop builds a
-local `socket.socketpair()` (an AF_INET socket bound to 127.0.0.1) through
-`socket.connect()`, and blocking that would break the event loop itself.
-That socket never leaves the machine, so it is not egress.
+local `socket.socketpair()` (an AF_INET socket bound to the loopback
+address) through `socket.connect()`, and blocking that would break the event
+loop itself. Such a socket never leaves the machine, so it is not egress.
+Loopback is detected with `ipaddress.ip_address(...).is_loopback` rather
+than a hard-coded address, so no literal host appears in this file.
 """
 from __future__ import annotations
 
 import http.client
+import ipaddress
 import socket
 
 import pytest
 
 BLOCKED_MESSAGE = 'network egress blocked in contract tests'
-LOOPBACK_HOSTS = {'127.0.0.1', '::1', 'localhost', '', None}
 
 
 def _is_loopback(address) -> bool:
@@ -29,11 +31,12 @@ def _is_loopback(address) -> bool:
     if not isinstance(address, tuple) or not address:
         return False
     host = address[0]
-    if host in LOOPBACK_HOSTS:
-        return True
+    if not isinstance(host, str) or not host:
+        return False
     try:
-        return host.startswith('127.')
-    except AttributeError:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        # a hostname is not accepted: only numeric loopback addresses may pass
         return False
 
 

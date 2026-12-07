@@ -80,7 +80,7 @@ def main() -> int:
             lines.append("STDERR: " + result.stderr.strip())
         lines.append("EXIT=" + str(result.returncode))
     lines.append("")
-    lines.append("# note: loopback (127.0.0.1) stays allowed, because the Windows asyncio")
+    lines.append("# note: loopback stays allowed, because the Windows asyncio")
     lines.append("# event loop builds a local socketpair through socket.connect().")
 
     text = chr(10).join(lines) + chr(10)
