@@ -1,11 +1,15 @@
 # Machine-readable AC pass table.
 # Fields: AC | item | expected | measured | evidence
 AC1 | per-module generated cases | >=50 each | crm=50 sop=50 match=50 sales=50 mini=50 finance=50 | evidence/junit/{crm,sop,match,sales,mini,finance}.xml
-AC1 | JUnit XML written | 6 module files | 6 module XML + junit-all.xml (320 tests) | evidence/junit/
-AC1 | response matches schema | all pass | 320 passed, exit 0 | evidence/logs/full-pytest.txt
+AC1 | JUnit XML written | 6 module files | 6 module XML + junit-all.xml (375 tests) | evidence/junit/
+AC1 | response matches schema | all pass | 375 passed, exit 0 | evidence/logs/full-pytest.txt
 AC1 | status in documented set | all pass | generated statuses all documented | tests/test_contract_schema.py
 AC1 | error envelope code/message/request_id | all pass | uniform on 404/422 | tests/test_uniform_errors.py
 AC2 | delete response field -> fail + list | exit 1, lists field | exit 1; response-required-property-removed 'email' | evidence/logs/ac2-delete-field.txt
+AC2 | change response field type -> fail + list | exit 1, lists field + rule | exit 1; response-property-type-changed 'title' string->integer | tests/test_breaking_detection.py
+AC2 | gate compares PR branch vs BASE branch | base from git object, head regenerated | old form exit 0 / new form exit 1 on the same change | evidence/logs/ci-gate.txt
+AC2 | gate fails closed without a baseline | exit 2 | exit 2, 'refusing to pass' | tests/test_ci_gate.py
 AC3 | add optional field -> not breaking | exit 0 | PASS, exit 0 | evidence/logs/ac3-add-optional.txt
+AC3 | unchanged candidate -> not breaking | exit 0 | PASS, exit 0 | evidence/logs/ci-gate.txt
 AC4 | baseline update flow documented + explicit command | present | README + scripts/update_contracts.py | README.md
 ISO | no production requests | no external host | base_url relative '/', isolation tests pass | tests/test_environment_isolation.py

@@ -45,6 +45,7 @@ def main():
     run('oasdiff-provenance.txt', [sys.executable, 'scripts/record_oasdiff_provenance.py'])
     run('hypothesis-properties.txt', [sys.executable, '-m', 'pytest', '-m', 'contract_property', '-p', 'no:cacheprovider', '-q'])
     run('demo-breaking.txt', [sys.executable, 'scripts/demo_breaking.py'])
+    run('ci-gate.txt', [sys.executable, 'scripts/demo_gate.py'])
     run('update-contracts.txt', [sys.executable, 'scripts/update_contracts.py'])
     run('per-module-junit.txt', [sys.executable, 'scripts/run_contract_tests.py'])
     run('full-pytest.txt', [sys.executable, '-m', 'pytest', '-p', 'no:cacheprovider', '-q', '--junitxml=evidence/junit/junit-all.xml'])

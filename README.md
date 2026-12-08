@@ -21,6 +21,8 @@ any production host.
 | Tool safety tests | `tests/test_bootstrap_safety.py` | Proves a tampered archive is rejected |
 | Error-envelope tests | `tests/test_uniform_errors.py` | `code` / `message` / `request_id` |
 | Breaking tests | `tests/test_breaking_detection.py` | AC2 / AC3 scenarios |
+| CI gate | `scripts/ci_breaking_gate.py` | Base-branch baseline vs PR-branch candidate |
+| Gate tests | `tests/test_ci_gate.py` | Proves the gate never compares a directory with itself |
 | Isolation tests | `tests/test_environment_isolation.py` | Never touches production |
 | Per-module JUnit | `scripts/run_contract_tests.py` | Writes `evidence/junit/<module>.xml` |
 | CI | `.github/workflows/api-contract.yml` | Runs the full gate on every PR |
@@ -125,6 +127,54 @@ relative paths, so no shell interpolation is involved.
 - add an optional `note` response field to `SalesOrder` -> PASS;
 - remove `/crm/orgs` -> FAIL (`api-path-removed`);
 - add required `note` to `RoundingRequest` -> FAIL (`new-required-request-property`).
+- change a response field's type (`MiniPage.title`, string -> integer) -> FAIL, lists
+  `response-property-type-changed` + `title`;
+
+## The CI gate compares the PR branch with the base branch (AC2)
+
+The gate is `scripts/ci_breaking_gate.py`. It never takes both sides from the same
+directory:
+
+| Side | Where it comes from |
+| --- | --- |
+| baseline | `git show <base-ref>:contracts/openapi/<module>.json` — the git object of the base branch, immune to any working-tree rewrite |
+| candidate | `scripts/update_contracts.py --out <tmpdir>` — the specification generated from the current checkout |
+
+In the pull-request job this is one command:
+
+```bash
+git fetch --no-tags --depth=1 origin "refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
+python scripts/ci_breaking_gate.py --base-ref "origin/$BASE_REF"
+```
+
+This matters because the preceding step ("Verify committed snapshots are current") runs
+`update_contracts.py` and therefore rewrites `contracts/openapi/` with the **head**
+branch's content. A gate written as `check_breaking.py --base contracts/openapi --head
+contracts/openapi` would then compare that directory with itself and always print PASS —
+so a pull request that deleted a response field *and* regenerated the snapshots (which is
+exactly what the baseline flow asks for) would slip through. Reading the baseline out of
+the git object removes that failure mode.
+
+Locally, without GitHub, `scripts/demo_gate.py` replays it in a throw-away repository:
+
+```bash
+python scripts/demo_gate.py
+```
+
+It commits the snapshots as the baseline, then simulates a pull request that deletes
+`User.email` from the service and regenerates the snapshots, and reports:
+
+```
+GATE 1 (old): --base contracts/openapi --head contracts/openapi   -> EXIT=0 (silently passes)
+GATE 2 (new): --base-ref HEAD (baseline commit) vs generated head -> EXIT=1, lists items/email
+CONTROL: unchanged candidate vs the same baseline                  -> EXIT=0
+CONTROL: candidate with MiniPage.title string->integer             -> EXIT=1
+```
+
+The same scenarios are pinned by `tests/test_ci_gate.py` (4 tests): the gate passes on an
+unchanged candidate, fails on the delete-and-regenerate pull request while the old form
+still passes, fails closed (exit 2) when the baseline ref does not exist, and reports the
+response type change.
 
 ## Verification per acceptance criterion
 

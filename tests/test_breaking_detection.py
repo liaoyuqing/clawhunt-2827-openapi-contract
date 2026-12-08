@@ -115,3 +115,20 @@ def test_new_required_request_field_fails(tmp_path):
     proc = _run_check(head)
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert 'new-required-request-property' in proc.stdout
+
+@needs_oasdiff
+def test_changed_response_field_type_fails_and_lists_field(tmp_path):
+    """Third scope item: a response field whose type changes (string -> integer)."""
+    head = _copy_baseline(tmp_path)
+
+    def retype_title(spec):
+        page = spec['components']['schemas']['MiniPage']
+        assert page['properties']['title']['type'] == 'string'
+        page['properties']['title']['type'] = 'integer'
+
+    _rewrite(head / 'mini.json', retype_title)
+    proc = _run_check(head)
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert 'response-property-type-changed' in proc.stdout
+    assert 'title' in proc.stdout
+    assert 'from `string` to `integer`' in proc.stdout

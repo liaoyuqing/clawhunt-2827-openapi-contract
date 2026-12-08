@@ -1,0 +1,63 @@
+$ python scripts/demo_gate.py
+
+baseline commit: 360037c
+candidate change: removed the email field from the User model
+========================================================================
+GATE 1 (old): --base contracts/openapi --head contracts/openapi
+========================================================================
+  oasdiff binary : oasdiff.exe
+  oasdiff version: oasdiff version 1.42.0
+  PASS: no breaking changes detected across 6 modules.
+  EXIT=0
+========================================================================
+GATE 2 (new): --base-ref HEAD (baseline commit) vs generated head
+========================================================================
+  head side      : regenerated from app.main:app (working tree)
+    crm      created   paths=5 -> crm.json
+    sop      created   paths=3 -> sop.json
+    match    created   paths=2 -> match.json
+    sales    created   paths=3 -> sales.json
+    mini     created   paths=3 -> mini.json
+    finance  created   paths=4 -> finance.json
+    6 module snapshots, 20 path entries total
+  oasdiff binary : oasdiff.exe
+  oasdiff version: oasdiff version 1.42.0
+  FAIL: 3 breaking change(s) detected:
+    [crm] response-required-property-removed: removed the required property `items/email` from the response with the `200` status (GET /crm/users)
+    [crm] response-required-property-removed: removed the required property `email` from the response with the `201` status (POST /crm/users)
+    [crm] response-required-property-removed: removed the required property `email` from the response with the `200` status (GET /crm/users/{user_id})
+  EXIT=1
+========================================================================
+CONTROL: unchanged candidate vs the same baseline
+========================================================================
+  base side      : git HEAD:contracts/openapi
+  head side      : regenerated from app.main:app (working tree)
+    crm      created   paths=5 -> crm.json
+    sop      created   paths=3 -> sop.json
+    match    created   paths=2 -> match.json
+    sales    created   paths=3 -> sales.json
+    mini     created   paths=3 -> mini.json
+    finance  created   paths=4 -> finance.json
+    6 module snapshots, 20 path entries total
+  oasdiff binary : oasdiff.exe
+  oasdiff version: oasdiff version 1.42.0
+  PASS: no breaking changes detected across 6 modules.
+  EXIT=0
+========================================================================
+CONTROL: candidate with MiniPage.title string->integer
+========================================================================
+  base side      : git HEAD:contracts/openapi
+  oasdiff binary : oasdiff.exe
+  oasdiff version: oasdiff version 1.42.0
+  FAIL: 2 breaking change(s) detected:
+    [mini] response-property-type-changed: the `items/title` response's property `type` changed from `string` to `integer` for status `200` (GET /mini/pages)
+    [mini] response-property-type-changed: the `title` response's property `type` changed from `string` to `integer` for status `200` (GET /mini/pages/{page_id})
+  EXIT=1
+
+SUMMARY old_gate_exit=0 (silently passes the breaking change)
+SUMMARY new_gate_exit=1 (fails, lists the removed field)
+SUMMARY clean_exit=0 type_change_exit=1
+RESULT OK
+
+
+EXIT=0
