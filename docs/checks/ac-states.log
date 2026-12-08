@@ -3,6 +3,7 @@
 AC1 | per-module generated cases | >=50 each | crm=50 sop=50 match=50 sales=50 mini=50 finance=50 | evidence/junit/{crm,sop,match,sales,mini,finance}.xml
 AC1 | JUnit XML written | 6 module files | 6 module XML + junit-all.xml (375 tests) | evidence/junit/
 AC1 | response matches schema | all pass | 375 passed, exit 0 | evidence/logs/full-pytest.txt
+AC1 | from-scratch install | fresh venv + requirements-dev.txt only | pip EXIT=0 (httpx 0.29.0) -> 375 passed, EXIT=0 | evidence/logs/fresh-venv.txt
 AC1 | status in documented set | all pass | generated statuses all documented | tests/test_contract_schema.py
 AC1 | error envelope code/message/request_id | all pass | uniform on 404/422 | tests/test_uniform_errors.py
 AC2 | delete response field -> fail + list | exit 1, lists field | exit 1; response-required-property-removed 'email' | evidence/logs/ac2-delete-field.txt

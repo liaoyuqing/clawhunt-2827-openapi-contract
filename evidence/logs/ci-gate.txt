@@ -1,6 +1,6 @@
 $ python scripts/demo_gate.py
 
-baseline commit: 2bd6ebc
+baseline commit: 517f976
 candidate change: removed the email field from the User model
 ========================================================================
 GATE 1 (old): --base contracts/openapi --head contracts/openapi

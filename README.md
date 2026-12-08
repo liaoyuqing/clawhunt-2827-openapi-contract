@@ -30,7 +30,11 @@ any production host.
 ## Requirements
 
 - Python 3.11+ (developed on 3.11.9)
-- `pip install -r requirements-dev.txt` (pins FastAPI 0.115.6, Schemathesis 4.35.0, pytest 8.4.2)
+- `pip install -r requirements-dev.txt` (pins FastAPI 0.115.6, Schemathesis 4.35.0,
+  pytest 8.4.2, and `httpx>=0.27,<1.0` — pytest's collection imports
+  `starlette.testclient`, which raises `RuntimeError: The starlette.testclient module
+  requires the httpx2 package to be installed` when httpx is missing, so httpx is a
+  direct development dependency and not left to the resolver)
 - **oasdiff 1.42.0** binary (not a Python package). Get it with the verified bootstrap:
 
   ```bash
@@ -52,6 +56,7 @@ python -m pip install -r requirements-dev.txt
 python scripts/bootstrap_oasdiff.py       # verified oasdiff 1.42.0
 python scripts/update_contracts.py         # (re)generate contracts/openapi/*.json
 python -m pytest -q                        # full suite: contract layer + property layer
+python scripts/record_fresh_venv.py         # from-scratch proof: fresh venv -> install -> pytest
 python scripts/run_contract_tests.py       # per-module JUnit XML into evidence/junit/
 python -m pytest -m contract_property -q   # property layer only (24 tests)
 ```

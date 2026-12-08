@@ -1,0 +1,16 @@
+$ python scripts/record_fresh_venv.py
+
+wrote evidence/logs/fresh-venv.txt
+$ python -m venv <venv>   # empty environment, no inherited site-packages
+$ <venv>/python -m pip install -r requirements-dev.txt
+
+Collecting httpx<1.0,>=0.27 (from -r requirements-dev.txt (line 5))
+Successfully installed PyYAML-6.0.4 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 colorama-0.4.6 fastapi-0.115.6 graphql-core-3.3.2 h11-0.16.0 harfile-0.7.1 httpcore-1.0.9 httpx-0.29.0 hypothesis-6.170.33 hypothesis-graphql-0.13.7 idna-3.21 iniconfig-2.3.1 jsonschema-rs-0.64.1 markdown-it-py-4.3.0 markupsafe-3.0.4 mdurl-0.1.2 packaging-26.4 pluggy-1.7.0 pydantic-2.10.4 pydantic-core-2.27.2 pygments-2.21.0 pyrate-limiter-4.6.0 pytest-8.4.2 requests-2.34.2 rich-15.0.0 schemathesis-4.35.0 sortedcontainers-2.4.0 starlette-0.41.3 tomli-2.5.0 typing-extensions-4.16.0 urllib3-2.8.0 uvicorn-0.34.0 werkzeug-3.1.9
+PIP EXIT=0
+
+$ <venv>/python -m pytest -q
+375 passed, 265 warnings in 29.64s
+PYTEST EXIT=0
+
+
+EXIT=0
