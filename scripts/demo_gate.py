@@ -124,11 +124,48 @@ def main() -> int:
                          "--oasdiff", oasdiff], clean)
         type_exit = show("CONTROL: candidate with MiniPage.title string->integer", code, out)
 
+        # ---- pair demo: an explicit baseline directory vs candidate directory ----
+        # This is the reviewer-shaped invocation: the base side is materialised from
+        # the git object of the baseline commit, the candidate side is an edited copy.
+        base_dir = workdir / "base-from-git"
+        base_dir.mkdir()
+        for module in MODULES:
+            code, blob = run(["git", "show", "HEAD:contracts/openapi/" + module + ".json"], clean)
+            if code != 0:
+                print("could not read " + module + " from the baseline commit")
+                return 2
+            (base_dir / (module + ".json")).write_text(blob, encoding="utf-8")
+        print()
+        print("baseline directory materialised from the git object: "
+              + " ".join(sorted(p.name for p in base_dir.iterdir())))
+
+        mutated2 = workdir / "candidate-retyped"
+        shutil.copytree(base_dir, mutated2)
+        spec = json.loads((mutated2 / "sales.json").read_text(encoding="utf-8"))
+        spec["components"]["schemas"]["SalesOrder"]["properties"]["amount_cents"]["type"] = "string"
+        (mutated2 / "sales.json").write_text(
+            json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        code, out = run([sys.executable, "scripts/ci_breaking_gate.py",
+                         "--base", str(base_dir), "--candidate-dir", str(mutated2),
+                         "--oasdiff", oasdiff], clean)
+        pair_break_exit = show(
+            "PAIR 1: --base <dir from git history> --candidate-dir <retyped sales.json>",
+            code, out)
+
+        code, out = run([sys.executable, "scripts/ci_breaking_gate.py",
+                         "--base", str(base_dir), "--candidate-dir", str(base_dir),
+                         "--oasdiff", oasdiff], clean)
+        pair_same_exit = show(
+            "PAIR 2: --base <dir from git history> --candidate-dir <same, unchanged>",
+            code, out)
+
         print()
         print("SUMMARY old_gate_exit=" + str(old_exit) + " (silently passes the breaking change)")
         print("SUMMARY new_gate_exit=" + str(new_exit) + " (fails, lists the removed field)")
         print("SUMMARY clean_exit=" + str(clean_exit) + " type_change_exit=" + str(type_exit))
-        ok = (old_exit == 0 and new_exit == 1 and clean_exit == 0 and type_exit == 1)
+        print("SUMMARY pair_break_exit=" + str(pair_break_exit) + " pair_same_exit=" + str(pair_same_exit))
+        ok = (old_exit == 0 and new_exit == 1 and clean_exit == 0 and type_exit == 1
+              and pair_break_exit == 1 and pair_same_exit == 0)
         print("RESULT " + ("OK" if ok else "UNEXPECTED"))
         return 0 if ok else 1
     finally:

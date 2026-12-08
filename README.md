@@ -171,6 +171,19 @@ CONTROL: unchanged candidate vs the same baseline                  -> EXIT=0
 CONTROL: candidate with MiniPage.title string->integer             -> EXIT=1
 ```
 
+Two further demos in the same run use the reviewer-shaped invocation — an explicit
+baseline directory materialised from the git object of the baseline commit, and a
+hand-edited candidate directory:
+
+```bash
+python scripts/ci_breaking_gate.py --base <dir from git history> --candidate-dir <edited dir>
+```
+
+```
+PAIR 1: --base <dir from git history> --candidate-dir <retyped sales.json>   EXIT=1, lists amount_cents
+PAIR 2: --base <dir from git history> --candidate-dir <same, unchanged>      EXIT=0, PASS
+```
+
 The same scenarios are pinned by `tests/test_ci_gate.py` (4 tests): the gate passes on an
 unchanged candidate, fails on the delete-and-regenerate pull request while the old form
 still passes, fails closed (exit 2) when the baseline ref does not exist, and reports the

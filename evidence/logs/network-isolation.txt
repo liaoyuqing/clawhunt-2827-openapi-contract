@@ -18,21 +18,21 @@ $ python -m pytest -q -p no:cacheprovider
 tests/test_case_distinctness.py: 102 warnings
   tests\_contract.py:169: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
    error_feedback=None,
-   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000210B2A25840>,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x000001E808155BC0>,
    auth_header_log=None,
    auth_headers=frozenset())))
     case = strategy.example()
 
-tests/test_case_distinctness.py: 162 warnings
+tests/test_case_distinctness.py: 164 warnings
   tests\_contract.py:123: NonInteractiveExampleWarning: The `.example()` method is good for exploring strategies, but should only be used interactively.  We recommend using `@given` for tests - it performs better, saves and replays failures to avoid flakiness, and reports minimal failing test cases. (strategy: openapi_cases(operation=, feedback=FeedbackSources(extra_data_source=None,
    error_feedback=None,
-   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x00000210B2A25840>,
+   constants_value_source=<schemathesis.python._constants.pool.ConstantsPool object at 0x000001E808155BC0>,
    auth_header_log=None,
    auth_headers=frozenset())))
     candidate = strategy.example()
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-375 passed, 264 warnings in 29.92s
+375 passed, 266 warnings in 56.25s
 EXIT=0
 
 # deliberate trigger: an outbound connection must be refused

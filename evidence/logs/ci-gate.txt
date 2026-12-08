@@ -1,6 +1,6 @@
 $ python scripts/demo_gate.py
 
-baseline commit: 360037c
+baseline commit: 2bd6ebc
 candidate change: removed the email field from the User model
 ========================================================================
 GATE 1 (old): --base contracts/openapi --head contracts/openapi
@@ -54,9 +54,31 @@ CONTROL: candidate with MiniPage.title string->integer
     [mini] response-property-type-changed: the `title` response's property `type` changed from `string` to `integer` for status `200` (GET /mini/pages/{page_id})
   EXIT=1
 
+baseline directory materialised from the git object: crm.json finance.json match.json mini.json sales.json sop.json
+========================================================================
+PAIR 1: --base <dir from git history> --candidate-dir <retyped sales.json>
+========================================================================
+  base side      : directory with 6 module(s)
+  oasdiff binary : oasdiff.exe
+  oasdiff version: oasdiff version 1.42.0
+  FAIL: 3 breaking change(s) detected:
+    [sales] response-property-type-changed: the `items/amount_cents` response's property `type` changed from `integer` to `string` for status `200` (GET /sales/orders)
+    [sales] response-property-type-changed: the `amount_cents` response's property `type` changed from `integer` to `string` for status `201` (POST /sales/orders)
+    [sales] response-property-type-changed: the `amount_cents` response's property `type` changed from `integer` to `string` for status `200` (GET /sales/orders/{order_id})
+  EXIT=1
+========================================================================
+PAIR 2: --base <dir from git history> --candidate-dir <same, unchanged>
+========================================================================
+  base side      : directory with 6 module(s)
+  oasdiff binary : oasdiff.exe
+  oasdiff version: oasdiff version 1.42.0
+  PASS: no breaking changes detected across 6 modules.
+  EXIT=0
+
 SUMMARY old_gate_exit=0 (silently passes the breaking change)
 SUMMARY new_gate_exit=1 (fails, lists the removed field)
 SUMMARY clean_exit=0 type_change_exit=1
+SUMMARY pair_break_exit=1 pair_same_exit=0
 RESULT OK
 
 

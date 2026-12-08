@@ -47,6 +47,26 @@ python scripts/demo_gate.py                          # full replay, prints old v
 python -m pytest tests/test_ci_gate.py -q            # the same scenarios as tests
 ```
 
+## The reviewer-shaped invocation
+
+The gate also accepts two directories, which is the easiest form to check by hand:
+one baseline directory materialised from a git object, one hand-edited candidate.
+
+```bash
+git show <baseline-sha>:contracts/openapi/crm.json > /tmp/base/crm.json   # ...all six
+python scripts/ci_breaking_gate.py --base /tmp/base --candidate-dir /tmp/edited
+```
+
+```
+PAIR 1: --base <dir from git history> --candidate-dir <retyped sales.json>   EXIT=1
+  [sales] response-property-type-changed: the `amount_cents` response's property `type`
+          changed from `integer` to `string` for status `201` (POST /sales/orders)
+PAIR 2: --base <dir from git history> --candidate-dir <same, unchanged>      EXIT=0
+  PASS: no breaking changes detected across 6 modules.
+```
+
+Both runs are produced by `python scripts/demo_gate.py` (sections PAIR 1 / PAIR 2).
+
 `demo_gate.py` copies the project into a temporary git repository, commits the snapshots
 as the baseline, then plays the pull request: `User.email` is removed from the service
 and the snapshots are regenerated. It then runs both gate forms and reports
